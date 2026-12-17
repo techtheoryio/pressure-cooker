@@ -130,7 +130,7 @@ final class Store {
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body
-            content.sound = .default
+            content.sound = UNNotificationSound(named: UNNotificationSoundName("Pop.caf"))
             content.userInfo = ["url": url.absoluteString]
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
         }

@@ -20,6 +20,7 @@ rm -rf $app $zip
 mkdir -p $app/Contents/{MacOS,Resources,Frameworks}
 cp $bin/PressureCooker $app/Contents/MacOS/
 [[ -f $icon ]] && cp $icon $app/Contents/Resources/
+cp Sources/PressureCooker/Resources/Pop.caf $app/Contents/Resources/  # notification sound
 cp -R $bin/Sparkle.framework $app/Contents/Frameworks/
 rm -rf $app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices  # only sandboxed apps need them
 
