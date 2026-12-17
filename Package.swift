@@ -5,7 +5,7 @@ let package = Package(
     name: "PressureCooker",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),  // updates from GitHub releases
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0"),  // updates from GitHub releases
     ],
     targets: [
         .target(name: "PressureCookerCore"),
