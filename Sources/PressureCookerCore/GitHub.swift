@@ -115,13 +115,22 @@ public struct GitHub: Sendable {
         var result: [PendingDeployment] = []
         for run in runs {
             let pending = try decoder.decode([Pending].self, from: try await send("repos/\(repo)/actions/runs/\(run.id)/pending_deployments"))
-            let environments = pending.filter(\.currentUserCanApprove).map(\.environment.name)
-            guard !environments.isEmpty else { continue }
+            let mine = pending.filter(\.currentUserCanApprove)
+            guard !mine.isEmpty else { continue }
             result.append(PendingDeployment(id: run.id, repo: repo, workflow: run.name ?? "Workflow", title: run.displayTitle,
-                                            branch: run.headBranch ?? "", actor: run.actor?.login ?? "", environments: environments,
+                                            branch: run.headBranch ?? "", actor: run.actor?.login ?? "", environments: mine.map(\.environment.name),
+                                            environmentIDs: mine.map(\.environment.id),
                                             url: run.htmlUrl, createdAt: run.createdAt))
         }
         return result
+    }
+
+    /// Approves or rejects the run at every environment the viewer may approve, like "Review pending deployments" on GitHub.
+    public func review(_ run: PendingDeployment, approve: Bool) async throws {
+        let body = try JSONSerialization.data(withJSONObject: [
+            "environment_ids": run.environmentIDs, "state": approve ? "approved" : "rejected", "comment": "",
+        ])
+        _ = try await send("repos/\(run.repo)/actions/runs/\(run.id)/pending_deployments", body: body)
     }
 
     private func send(_ path: String, body: Data? = nil) async throws -> Data {
@@ -212,7 +221,7 @@ private struct Runs: Decodable {
 }
 
 private struct Pending: Decodable {
-    struct Environment: Decodable { let name: String }
+    struct Environment: Decodable { let id: Int, name: String }
     let environment: Environment
     let currentUserCanApprove: Bool
 }

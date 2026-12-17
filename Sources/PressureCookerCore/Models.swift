@@ -45,13 +45,14 @@ public struct PendingDeployment: Identifiable, Hashable, Sendable {
     public let branch: String
     public let actor: String
     public let environments: [String]
+    public let environmentIDs: [Int]  // what approving sends
     public let url: URL
     public let createdAt: Date
 
     public init(id: Int, repo: String, workflow: String, title: String, branch: String, actor: String,
-                environments: [String], url: URL, createdAt: Date) {
+                environments: [String], environmentIDs: [Int] = [], url: URL, createdAt: Date) {
         (self.id, self.repo, self.workflow, self.title, self.branch) = (id, repo, workflow, title, branch)
-        (self.actor, self.environments, self.url, self.createdAt) = (actor, environments, url, createdAt)
+        (self.actor, self.environments, self.environmentIDs, self.url, self.createdAt) = (actor, environments, environmentIDs, url, createdAt)
     }
 }
 

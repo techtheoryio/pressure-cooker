@@ -62,7 +62,7 @@ private struct AccountTab: View {
             } header: {
                 Text("Personal access token")
             } footer: {
-                Text("Optional when you're signed in with the gh CLI. A classic token needs the repo and read:org scopes (and SSO authorization for orgs that enforce it). A fine-grained token covers only one account and needs read access to Pull requests and Actions.")
+                Text("Optional when you're signed in with the gh CLI. A classic token needs the repo and read:org scopes (and SSO authorization for orgs that enforce it). A fine-grained token covers only one account and needs read access to Pull requests and Actions, and write access to Deployments to approve them.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

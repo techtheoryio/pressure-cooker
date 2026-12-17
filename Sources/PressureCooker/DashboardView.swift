@@ -167,7 +167,13 @@ struct DashboardView: View {
                     LazyVStack(alignment: .leading, spacing: 1) {
                         if !runs.isEmpty {
                             SectionHeader(title: "Waiting for your approval", count: runs.count)
-                            ForEach(runs) { DeploymentRow(run: $0) }
+                            ForEach(runs) { run in
+                                DeploymentRow(run: run).contextMenu {
+                                    let envs = run.environments.joined(separator: ", ")
+                                    Button("Approve Deployment to \(envs)") { Task { await store.review(run, approve: true) } }
+                                    Button("Reject") { Task { await store.review(run, approve: false) } }
+                                }
+                            }
                         }
                         if !running.isEmpty {
                             SectionHeader(title: "Deploying now", count: running.count)

@@ -48,7 +48,7 @@ GITHUB_TOKEN=$(gh auth token) GITHUB_OWNERS=my-org swift test   # also checks th
 
 ## Setup
 
-1. **Token.** If you are signed in with the [gh CLI](https://cli.github.com), there is nothing to do. Otherwise, in Settings → Account, paste a [classic personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org&description=Pressure%20Cooker) with the `repo` and `read:org` scopes; it is kept in your keychain. For organizations with SAML SSO, authorize the token for them. A fine-grained token works too, but covers only one account, and needs read access to *Pull requests* and *Actions*.
+1. **Token.** If you are signed in with the [gh CLI](https://cli.github.com), there is nothing to do. Otherwise, in Settings → Account, paste a [classic personal access token](https://github.com/settings/tokens/new?scopes=repo,read:org&description=Pressure%20Cooker) with the `repo` and `read:org` scopes; it is kept in your keychain. For organizations with SAML SSO, authorize the token for them. A fine-grained token works too, but covers only one account, and needs read access to *Pull requests* and *Actions*, plus write access to *Deployments* to approve them.
 2. **Accounts.** In Settings → Repositories, switch on the organizations (or users) whose repositories you care about. All their repositories are watched, including new ones as soon as they appear; switch off single repositories below. Without any watched account you still see your pull requests and review requests from all of GitHub, but no deployments.
 
 Pressure Cooker refreshes every 2 minutes (1–15 in Settings → General). Each refresh is one GraphQL request plus two REST requests per repository pushed to in the last 30 days (a run can't wait for approval longer than that), and one more per repository pushed to in the last day for running deploys, well within GitHub's 5,000 requests an hour.
@@ -64,7 +64,7 @@ Bug fixes and polish are always welcome — just open a PR. For a new feature, o
 ## Notes
 
 - `Sources/PressureCookerCore` — the GitHub client (`GitHub.swift`) and the models, status and notification rules (`Models.swift`), no UI. `Sources/PressureCooker` — the menu bar app: `Store` (settings, token, refresh loop, notifications), `DashboardView`, `SettingsView`.
-- Only reads. Merging, approving and re-running happen on GitHub, one click away.
+- Only reads, except approving or rejecting a waiting deployment (right-click it). Merging and re-running happen on GitHub, one click away.
 - Token: the personal access token in the keychain wins; otherwise `gh auth token` (run through a login shell, so Homebrew's `gh` is found). Anything that is a GitHub token works, so a GitHub App user token could be plugged in the same way.
 - Screenshots: `assets/screenshots` are the `compact-*.png` from `PC_DEMO=1 PC_SNAPSHOT=<dir> .build/debug/PressureCooker -owners '(github, actions)' -hiddenAuthors '()' -skipped '()'`, with the window's title bar cropped off (`ffmpeg -i in.png -vf crop=800:1200:0:64 out.png`).
 - Icons: the sources are in `assets/icons`. `Sources/PressureCooker/Resources/AppIcon.icns` is rendered from `icon.svg` (`scripts/build-app.sh` copies it into the .app); the menu bar icon is `icon-mono.svg`, inlined in `App.swift`.

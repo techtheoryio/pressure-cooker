@@ -82,6 +82,21 @@ final class Store {
         }
     }
 
+    /// Approves or rejects a waiting deployment, then refreshes. It leaves the list right away, so it can't be clicked twice.
+    func review(_ run: PendingDeployment, approve: Bool) async {
+        snapshot?.deployments.removeAll { $0.id == run.id }
+        if isDemo { return }
+        guard let token = await token() else { return }
+        do {
+            try await GitHub(token: token).review(run, approve: approve)
+        } catch {
+            self.error = "Couldn't \(approve ? "approve" : "reject") \(run.title): \(error.localizedDescription)"
+            snapshot?.deployments.append(run)
+            return
+        }
+        await refresh()
+    }
+
     func setToken(_ token: String?) {
         Keychain.token = token
         changed()
